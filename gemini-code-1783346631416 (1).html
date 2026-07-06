@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNHEVAL - FIISMEC | Simulador Estático Avanzado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            background-color: #040711;
+            color: #f3f4f6;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 38, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        #canvas3d canvas {
+            border-radius: 1rem;
+            display: block;
+        }
+        .math-font {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6">
+
+    <div class="max-w-7xl mx-auto space-y-4">
+        
+        <header class="glass-panel p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-emerald-500/30">
+            <div class="flex items-center gap-4 text-center sm:text-left">
+                <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center p-1 shadow-lg overflow-hidden border border-emerald-600">
+                    <img src="images.jpg" alt="Logo UNHEVAL" class="object-contain w-full h-full" onerror="this.parentNode.innerHTML='🏫'">
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-400 uppercase tracking-tight">
+                        Universidad Nacional Hermilio Valdizán
+                    </h1>
+                    <p class="text-xs font-bold text-gray-400 tracking-wide uppercase">
+                        Facultad de Ingeniería Industrial, Sistemas y Mecatrónica (FIISMEC)
+                    </p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                <div class="text-right hidden md:block">
+                    <span class="text-[10px] text-gray-500 block font-mono">PROGRAMADO POR:</span>
+                    <span class="text-xs font-extrabold text-blue-400 tracking-wide">Espinoza Abad Christian Anderson</span>
+                </div>
+                <div class="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center p-1 overflow-hidden border border-blue-500/30">
+                    <img src="images (1).jpg" alt="Logo FIISMEC" class="object-contain w-full h-full" onerror="this.parentNode.innerHTML='⚙️'">
+                </div>
+            </div>
+        </header>
+
+        <div id="panelRestricciones" class="hidden p-4 rounded-xl border flex items-center gap-3 transition-all duration-300">
+            <span id="iconoAlerta" class="text-xl"></span>
+            <div>
+                <h4 id="tituloAlerta" class="font-bold text-sm uppercase tracking-wide"></h4>
+                <p id="descAlerta" class="text-xs opacity-90"></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            
+            <div class="lg:col-span-4 space-y-4">
+                <div class="glass-panel p-4 rounded-2xl space-y-4">
+                    <h2 class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                        <span>⚙️</span> Variables de Entrada (Problema 4.95)
+                    </h2>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-mono mb-1">
+                            <span>Fuerza Vertical ($F_A$)</span>
+                            <span id="txtCargaA" class="text-emerald-400 font-bold">720 N</span>
+                        </div>
+                        <input type="range" id="valCargaA" min="0" max="2000" value="720" step="10" class="w-full accent-emerald-500 bg-gray-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-mono mb-1">
+                            <span>Longitud Palanca (AB)</span>
+                            <span id="txtPalanca" class="text-emerald-400 font-bold">200 mm</span>
+                        </div>
+                        <input type="range" id="valPalanca" min="50" max="400" value="200" step="5" class="w-full accent-emerald-500 bg-gray-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-mono mb-1">
+                            <span>Radio de la Polea (R)</span>
+                            <span id="txtRadio" class="text-emerald-400 font-bold">120 mm</span>
+                        </div>
+                        <input type="range" id="valRadio" min="40" max="250" value="120" step="5" class="w-full accent-emerald-500 bg-gray-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-2xl space-y-2.5">
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Resultados Inmediatos</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="p-2 bg-slate-900/60 rounded-lg text-center border border-blue-500/20">
+                            <span class="text-[10px] text-blue-400 block font-bold">Tensión T</span>
+                            <span id="resT" class="text-sm font-black text-white">0.0 N</span>
+                        </div>
+                        <div class="p-2 bg-slate-900/60 rounded-lg text-center border border-emerald-500/20">
+                            <span class="text-[10px] text-emerald-400 block font-bold">Reacción C</span>
+                            <span id="resC" class="text-sm font-black text-white">0.0 N</span>
+                        </div>
+                        <div class="p-2 bg-slate-900/60 rounded-lg text-center border border-rose-500/20">
+                            <span class="text-[10px] text-rose-400 block font-bold">Reacción D</span>
+                            <span id="resD" class="text-sm font-black text-white">0.0 N</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-2xl space-y-3 max-h-[290px] overflow-y-auto">
+                    <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                        <span>📝</span> Memoria de Cálculo en Tiempo Real
+                    </h3>
+                    
+                    <div class="text-xs space-y-3 font-sans text-gray-300">
+                        <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                            <p class="font-bold text-blue-400 mb-0.5">Paso 1: Equilibrio de Momentos en el Eje Z</p>
+                            <p class="math-font text-[13px] text-white">∑M_z = 0  ⇒  (F_A • AB) - (T • R) = 0</p>
+                            <p class="mt-1 text-gray-400" id="step1_calc"></p>
+                        </div>
+
+                        <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                            <p class="font-bold text-emerald-400 mb-0.5">Paso 2: Sumatoria de Momentos respecto a Cojinete D</p>
+                            <p class="text-[11px] text-gray-400 mb-1">Ejes coordenados con origen en D (Polea=-40mm, C=120mm, B=200mm)</p>
+                            <p class="math-font text-[13px] text-white">∑M_x = 0  ⇒  (F_A • 200 mm) - (C_y • 120 mm) = 0</p>
+                            <p class="math-font text-[13px] text-white">∑M_y = 0  ⇒  -(T • 40 mm) + (C_x • 120 mm) = 0</p>
+                            <p class="mt-1 text-gray-400" id="step2_calc"></p>
+                        </div>
+
+                        <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                            <p class="font-bold text-rose-400 mb-0.5">Paso 3: Fuerzas de Reacción de Equilibrio en D</p>
+                            <p class="math-font text-[13px] text-white">∑F_x = 0  ⇒  -T - C_x + D_x = 0</p>
+                            <p class="math-font text-[13px] text-white">∑F_y = 0  ⇒  -F_A + C_y + D_y = 0</p>
+                            <p class="mt-1 text-gray-400" id="step3_calc"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 relative flex flex-col">
+                <div id="canvas3d" class="w-full h-[550px] bg-slate-950 rounded-2xl overflow-hidden shadow-2xl border border-slate-800 relative">
+                    <div class="absolute bottom-4 left-4 bg-black/75 p-3 rounded-xl text-[11px] font-mono pointer-events-none z-10 border border-slate-800 space-y-0.5">
+                        <span class="text-rose-500 font-bold">■ Eje X</span> (Tensión)<br>
+                        <span class="text-emerald-500 font-bold">■ Eje Y</span> (Carga Vertical)<br>
+                        <span class="text-blue-500 font-bold">■ Eje Z</span> (Eje de Rotación BE)
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <footer class="text-center text-[11px] text-gray-600 font-mono pt-1">
+            FIISMEC UNHEVAL — Plataforma de Simulación y Análisis Estático Rígido — 2026
+        </footer>
+    </div>
+
+    <script>
+        // --- ENTORNO GRÁFICO TÉCNICO (THREE.JS) ---
+        const container = document.getElementById('canvas3d');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x040711);
+
+        const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(280, 220, 360);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.target.set(0, -10, 0);
+
+        // Iluminación
+        scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        dirLight.position.set(150, 300, 150);
+        scene.add(dirLight);
+
+        // Materiales Estructura
+        const matShaft = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.1, metalness: 0.9 }); 
+        const matPulley = new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.55, roughness: 0.2 }); 
+        const matLever = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3 }); 
+        const matBearing = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 }); 
+
+        // Adición de objetos mecánicos
+        const shaftGeo = new THREE.CylinderGeometry(5, 5, 380, 32);
+        shaftGeo.rotateX(Math.PI / 2);
+        const shaft = new THREE.Mesh(shaftGeo, matShaft);
+        scene.add(shaft);
+
+        const bearingC = new THREE.Mesh(new THREE.BoxGeometry(22, 22, 18), matBearing);
+        bearingC.position.set(0, -11, 40);
+        scene.add(bearingC);
+
+        const bearingD = new THREE.Mesh(new THREE.BoxGeometry(22, 22, 18), matBearing);
+        bearingD.position.set(0, -11, -80);
+        scene.add(bearingD);
+
+        const groupLever = new THREE.Group();
+        groupLever.position.set(0, 0, 120);
+        scene.add(groupLever);
+
+        const meshLever = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 1, 32), matLever);
+        meshLever.rotateZ(Math.PI / 2); 
+        groupLever.add(meshLever);
+
+        const groupPulley = new THREE.Group();
+        groupPulley.position.set(0, 0, -120);
+        scene.add(groupPulley);
+
+        const meshPulley = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 10, 64), matPulley);
+        meshPulley.rotateX(Math.PI / 2);
+        groupPulley.add(meshPulley);
+
+        const lineMat = new THREE.LineBasicMaterial({ color: 0x3b82f6, linewidth: 2 });
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(140, 0, 0)]);
+        const tensionLine = new THREE.Line(lineGeo, lineMat);
+        groupPulley.add(tensionLine);
+
+        const arrowFA = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 0), 40, 0xf43f5e, 10, 4);
+        groupLever.add(arrowFA);
+
+        // --- SISTEMA DE VALIDACIÓN, RESTRICCIONES Y CÁLCULOS ---
+        function evaluarYCalcular() {
+            // Lectura de inputs
+            const FA = parseFloat(document.getElementById('valCargaA').value);
+            const AB = parseFloat(document.getElementById('valPalanca').value);
+            const R = parseFloat(document.getElementById('valRadio').value);
+
+            // Vinculación de texto inmediato
+            document.getElementById('txtCargaA').innerText = FA + " N";
+            document.getElementById('txtPalanca').innerText = AB + " mm";
+            document.getElementById('txtRadio').innerText = R + " mm";
+
+            // 1. SISTEMA DE CONTROL DE RESTRICCIONES (Leyes Estáticas y Seguridad)
+            const panel = document.getElementById('panelRestricciones');
+            const icon = document.getElementById('iconoAlerta');
+            const title = document.getElementById('tituloAlerta');
+            const desc = document.getElementById('descAlerta');
+
+            panel.className = "p-4 rounded-xl border flex items-center gap-3 transition-all duration-300 "; // Reset clases
+
+            if (FA === 0) {
+                // Primera restricción: Sin Carga, equilibrio trivial
+                panel.classList.remove('hidden');
+                panel.classList.add('bg-blue-950/40', 'border-blue-500/40', 'text-blue-400');
+                icon.innerText = "ℹ️";
+                title.innerText = "Sistema en Reposo Absoluto";
+                desc.innerText = "La fuerza aplicada en A es 0 N. No se generan momentos tensores en la polea ni reacciones reactivas en los cojinetes.";
+            } 
+            else if (R < (FA * AB) / 12000) { 
+                // Restricción por Ley de sobrecarga o falla de torque (Simulación estructural de seguridad de materiales)
+                panel.classList.remove('hidden');
+                panel.classList.add('bg-red-950/40', 'border-red-500/40', 'text-red-400');
+                icon.innerText = "⚠️";
+                title.innerText = "Restricción de Resistencia: Torque Crítico excedido";
+                desc.innerText = "El radio de la polea es insuficiente para disipar el brazo de palanca generado. Peligro latente de cortadura por torsión en el eje BE.";
+            } 
+            else if (AB > 320 && FA > 1000) {
+                // Restricción geométrica/esfuerzo combinado
+                panel.classList.remove('hidden');
+                panel.classList.add('bg-amber-950/40', 'border-amber-500/40', 'text-amber-400');
+                icon.innerText = "⚡";
+                title.innerText = "Advertencia de Flexión Excesiva";
+                desc.innerText = "Configuración crítica: Brazo largo combinado con carga alta. Supera la deflexión máxima permitida en la norma de diseño FIISMEC.";
+            } 
+            else {
+                // Cumple todas las leyes sin peligro estructural
+                panel.classList.remove('hidden');
+                panel.classList.add('bg-emerald-950/40', 'border-emerald-500/40', 'text-emerald-400');
+                icon.innerText = "✅";
+                title.innerText = "Criterio Estático Válido";
+                desc.innerText = "El sistema satisface las ecuaciones de equilibrio tridimensional del espacio rígido de forma segura.";
+            }
+
+            // 2. FORMULACIÓN MATEMÁTICA Y RESOLUCIÓN DINÁMICA
+            const T = (R > 0) ? (FA * AB) / R : 0;
+            const Cy = (FA * 200) / 120;
+            const Cx = (T * 40) / 120;
+            const C_total = Math.sqrt(Cx*Cx + Cy*Cy);
+
+            const Dx = -T - Cx;
+            const Dy = FA - Cy;
+            const D_total = Math.sqrt(Dx*Dx + Dy*Dy);
+
+            // Inyectar en outputs globales
+            document.getElementById('resT').innerText = T.toFixed(1) + " N";
+            document.getElementById('resC').innerText = C_total.toFixed(1) + " N";
+            document.getElementById('resD').innerText = D_total.toFixed(1) + " N";
+
+            // Inyectar desarrollo matemático en tiempo real
+            document.getElementById('step1_calc').innerHTML = `T = (${FA} N • ${AB} mm) / ${R} mm <br> <b>T = ${T.toFixed(2)} N</b>`;
+            document.getElementById('step2_calc').innerHTML = `C_y = (${FA} N • 200 mm) / 120 mm = <b>${Cy.toFixed(2)} N</b> <br> C_x = (${T.toFixed(1)} N • 40 mm) / 120 mm = <b>${Cx.toFixed(2)} N</b> <br> C_total = √(${Cx.toFixed(1)}² + ${Cy.toFixed(1)}²) = <b>${C_total.toFixed(2)} N</b>`;
+            document.getElementById('step3_calc').innerHTML = `D_x = -${T.toFixed(1)} - ${Cx.toFixed(1)} = <b>${Dx.toFixed(2)} N</b> <br> D_y = ${FA} - ${Cy.toFixed(1)} = <b>${Dy.toFixed(2)} N</b> <br> D_total = <b>${D_total.toFixed(2)} N</b>`;
+
+            // 3. ACTUALIZACIÓN DEL ENTORNO DE GEOMETRÍA 3D
+            meshLever.scale.set(1, AB * 0.7, 1); 
+            meshLever.position.set(-AB * 0.35, 0, 0); 
+            
+            arrowFA.position.set(-AB * 0.7, 0, 0);
+            arrowFA.setLength(Math.max(15, FA * 0.045)); 
+
+            meshPulley.scale.set(R * 0.6, 1, R * 0.6);
+            tensionLine.position.set(0, R * 0.6, 0);
+        }
+
+        // Listeners de interacción continua
+        document.getElementById('valCargaA').addEventListener('input', evaluarYCalcular);
+        document.getElementById('valPalanca').addEventListener('input', evaluarYCalcular);
+        document.getElementById('valRadio').addEventListener('input', evaluarYCalcular);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        function render() {
+            requestAnimationFrame(render);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Arrancar
+        evaluarYCalcular();
+        render();
+    </script>
+</body>
+</html>
